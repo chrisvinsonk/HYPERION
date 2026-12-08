@@ -1,0 +1,15 @@
+# HYPERION — gitignore
+.env
+*.env.local
+
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/

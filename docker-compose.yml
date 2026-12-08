@@ -1,0 +1,71 @@
+# Stage 01 — Docker Compose foundation for HYPERION.
+#
+# Services communicate over the internal `hyperion-net` network using Compose
+# DNS. Only the UI (5173) and API (3000) ports are published to the host.
+# PostgreSQL and the engine remain internal. No Docker socket, no privileged
+# mode, no host networking, non-root containers where practical.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hyperion-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - hyperion-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - hyperion-net
+
+  hyperion-api:
+    build:
+      context: ./backend/hyperion-api
+      dockerfile: Dockerfile
+    container_name: hyperion-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      API_PORT: ${API_PORT}
+      UI_ORIGIN: ${UI_ORIGIN}
+    ports:
+      - "${API_PORT}:3000"
+    networks:
+      - hyperion-net
+
+  hyperion-engine:
+    build:
+      context: ./intelligence/hyperion-engine
+      dockerfile: Dockerfile
+    container_name: hyperion-engine
+    environment:
+      ENGINE_PORT: ${ENGINE_PORT}
+    # Engine remains internal (not published) at Stage 01 per architecture.
+    networks:
+      - hyperion-net
+
+  hyperion-ui:
+    build:
+      context: ./frontend/hyperion-ui
+      dockerfile: Dockerfile
+    container_name: hyperion-ui
+    ports:
+      - "${UI_PORT}:5173"
+    networks:
+      - hyperion-net
+
+networks:
+  hyperion-net:
+    driver: bridge
+
+volumes:
+  hyperion-db-data:

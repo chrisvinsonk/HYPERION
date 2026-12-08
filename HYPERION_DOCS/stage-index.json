@@ -1,0 +1,67 @@
+{
+  "project": "HYPERION",
+  "architecture": "modular-monolith",
+  "runtime": "docker-compose",
+  "stages": [
+    {
+      "id": 0,
+      "file": "stages/00_MASTER_AGENT_RULES.md",
+      "gate": "Agent protocol accepted"
+    },
+    {
+      "id": 1,
+      "file": "stages/01_REPOSITORY_AND_DOCKER.md",
+      "gate": "Compose stack builds and health checks pass"
+    },
+    {
+      "id": 2,
+      "file": "stages/02_EXPRESS_POSTGRES.md",
+      "gate": "CRUD and migrations verified against PostgreSQL"
+    },
+    {
+      "id": 3,
+      "file": "stages/03_REACT_SHELL.md",
+      "gate": "API-backed UI flows verified"
+    },
+    {
+      "id": 4,
+      "file": "stages/04_PYTHON_ENGINE.md",
+      "gate": "Authenticated Express-to-Python call verified"
+    },
+    {
+      "id": 5,
+      "file": "stages/05_LLM_CONNECTIONS.md",
+      "gate": "Encrypted config and endpoint/tool-call tests verified"
+    },
+    {
+      "id": 6,
+      "file": "stages/06_MCP_FOUNDATION.md",
+      "gate": "Real MCP list_tools and call_tool verified"
+    },
+    {
+      "id": 7,
+      "file": "stages/07_LINUX_SIMULATOR.md",
+      "gate": "Seven read-only tools verified through MCP"
+    },
+    {
+      "id": 8,
+      "file": "stages/08_INVESTIGATION_ENGINE.md",
+      "gate": "Bounded tool loop with persisted evidence verified"
+    },
+    {
+      "id": 9,
+      "file": "stages/09_INVESTIGATION_UI.md",
+      "gate": "End-to-end investigation visible in UI"
+    },
+    {
+      "id": 10,
+      "file": "stages/10_HARDENING_RELEASE.md",
+      "gate": "Fresh clone and release checklist pass"
+    },
+    {
+      "id": 11,
+      "file": "stages/11_FUTURE_REMEDIATION_NOT_IN_MVP.md",
+      "gate": "Explicitly deferred; requires separate authorization"
+    }
+  ]
+}
