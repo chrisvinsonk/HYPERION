@@ -94,7 +94,7 @@ Goal: functional app shell integrated with Express.
 Gate: build/typecheck pass; UI loads from Compose; API-driven dashboard states work; no dead buttons or hardcoded success data.
 
 - [x] **T03.01** React + TypeScript + Vite setup with React Router
-- [x] **T03.02** Tailwind CSS v4 design system; app layout/navigation
+- [x] **T03.02** Tailwind CSS v4 + terminal-inspired design system (tokens, Button, Input, Panel, Badge, Masthead), app layout/navigation
 - [x] **T03.03** Typed API client + centralized error handling; `VITE_API_BASE_URL` env-configurable
 - [x] **T03.04** Dashboard populated from Express API (counts, recent incidents, LLM/MCP summaries)
 - [x] **T03.05** LLM Connections page scaffold

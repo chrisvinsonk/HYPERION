@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
+import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import LlmConnections from './pages/LlmConnections';
 import McpConnections from './pages/McpConnections';
@@ -11,7 +12,8 @@ function App() {
     <BrowserRouter>
       <Layout>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/llm-connections" element={<LlmConnections />} />
           <Route path="/mcp-connections" element={<McpConnections />} />
           <Route path="/incidents" element={<IncidentsList />} />

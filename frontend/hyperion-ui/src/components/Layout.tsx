@@ -1,5 +1,5 @@
 import React from 'react';
-import Navbar from './Navbar';
+import Masthead from './Masthead';
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -7,9 +7,9 @@ type LayoutProps = {
 
 export default function Layout({ children }: LayoutProps) {
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50">
-      <Navbar />
-      <main className="flex-grow p-6">{children}</main>
+    <div className="flex flex-col min-h-screen bg-canvas">
+      <Masthead />
+      <main className="flex-grow">{children}</main>
     </div>
   );
 }
