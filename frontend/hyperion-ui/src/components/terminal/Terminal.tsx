@@ -162,25 +162,31 @@ export default function Terminal({ className }: { className?: string }) {
   }, []);
 
   return (
-    <Card className={cn('border-border shadow-none', className)}>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <div className="flex items-center gap-2">
+    <Card
+      className={cn(
+        'border-border shadow-none max-h-[calc(100vh-14rem)] flex flex-col overflow-hidden',
+        className
+      )}
+    >
+      <CardHeader className="flex flex-row items-center justify-between shrink-0 pb-2">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="text-primary font-bold text-sm">&gt;_</span>
-          <span className="text-sm font-semibold text-foreground">
+          <span className="text-sm font-semibold text-foreground truncate max-w-[200px]">
             HYPERION / INCIDENT INVESTIGATION
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="text-xs">
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge variant="secondary" className="text-xs shrink-0">
             LOCAL SANDBOX
           </Badge>
-          <Badge variant={stateBadgeVariant[executionState]} className="text-xs">
+          <Badge variant={stateBadgeVariant[executionState]} className="text-xs shrink-0">
             {executionState.charAt(0).toUpperCase() + executionState.slice(1)}
           </Badge>
         </div>
       </CardHeader>
 
-      <div className="border-t border-border pt-4">
+      <div className="border-t border-border pt-2 flex-1 min-h-0 overflow-hidden flex flex-col">
+        {/* Status announcer for screen readers */}
         <div
           role="status"
           aria-live="polite"
@@ -190,16 +196,24 @@ export default function Terminal({ className }: { className?: string }) {
           {statusText}
         </div>
 
+        {/* Tabs */}
         <TerminalTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
+        {/* Tab panels */}
         <div
           id="panel-investigate"
           role="tabpanel"
           aria-labelledby="tab-investigate"
           hidden={activeTab !== 'investigate'}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-2 flex-1 min-h-0 overflow-hidden"
         >
-          <TerminalOutput lines={lines} announce={() => {}} />
+          <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+            <TerminalOutput
+              lines={lines}
+              announce={() => {}}
+              className="flex-1 min-h-0"
+            />
+          </div>
           <TerminalInput
             onSubmit={handleCommand}
             onClear={handleClear}
@@ -223,7 +237,7 @@ export default function Terminal({ className }: { className?: string }) {
           role="tabpanel"
           aria-labelledby="tab-evidence"
           hidden={activeTab !== 'evidence'}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-4 overflow-y-auto"
         >
           <Card className="border-border shadow-none">
             <CardContent className="p-4">
@@ -295,7 +309,7 @@ export default function Terminal({ className }: { className?: string }) {
           role="tabpanel"
           aria-labelledby="tab-configuration"
           hidden={activeTab !== 'configuration'}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-4 overflow-y-auto"
         >
           <Card className="border-border shadow-none">
             <CardHeader>

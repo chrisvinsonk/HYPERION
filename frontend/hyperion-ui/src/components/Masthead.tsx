@@ -14,15 +14,15 @@ export default function Masthead() {
   return (
     <header className="border-b border-border bg-canvas sticky top-0 z-20">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 px-4 lg:px-6 py-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <span
-            className="flex items-center gap-1 text-accent font-bold text-lg"
+            className="flex items-center gap-1 text-accent font-bold text-lg shrink-0"
             aria-label="HYPERION brand mark"
           >
             &gt;_
           </span>
-          <div>
-            <div className="font-bold text-text text-lg tracking-tight">HYPERION</div>
+          <div className="min-w-0">
+            <div className="font-bold text-text text-lg tracking-tight truncate">HYPERION</div>
             <div className="text-xs font-medium text-muted uppercase tracking-wider">
               Intelligence for Operations
             </div>

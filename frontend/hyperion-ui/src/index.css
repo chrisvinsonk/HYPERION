@@ -10,6 +10,7 @@ html {
     Consolas,
     'Liberation Mono',
     monospace;
+  overflow-x: hidden;
 }
 
 body {

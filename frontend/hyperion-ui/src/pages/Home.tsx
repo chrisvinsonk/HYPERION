@@ -46,8 +46,8 @@ export default function Home() {
                 <span className="font-bold">$</span>
                 <span>Copyable command</span>
               </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 text-xs text-foreground bg-background p-2 rounded border border-border truncate">
+              <div className="flex items-center gap-2 w-full max-w-xs">
+                <code className="flex-1 min-w-0 text-xs text-foreground bg-background p-2 rounded border border-border overflow-hidden truncate">
                   {sampleCommand}
                 </code>
                 <Button
@@ -55,6 +55,7 @@ export default function Home() {
                   size="sm"
                   onClick={handleCopy}
                   aria-label={copied ? 'Copied to clipboard' : 'Copy command'}
+                  className="shrink-0"
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </Button>
@@ -62,8 +63,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <Terminal className="max-h-[600px]" />
+          <div className="flex flex-col gap-4 max-h-[calc(100vh-22rem)] overflow-hidden shrink-0">
+            <Terminal className="flex-1" />
             <p className="text-xs text-muted-foreground text-center">
               Local sandbox &middot; Simulated Linux environment &middot; Read-only
               diagnostics

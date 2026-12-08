@@ -23,7 +23,7 @@ export default function TerminalTabs({
       onValueChange={(value) => onTabChange(value as TerminalTab)}
       className="flex border-b border-border mb-6"
     >
-      <TabsList className="grid w-full grid-cols-3">
+      <TabsList className="flex w-full items-center justify-center gap-1">
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab}
