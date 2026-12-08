@@ -1,52 +1,24 @@
-type InputProps = {
-  id: string;
-  label?: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  error?: boolean;
-  type?: 'text' | 'password' | 'number' | 'search';
-  rows?: number;
-  as?: 'input' | 'textarea';
-};
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-export default function Input({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  disabled = false,
-  error = false,
-  type = 'text',
-  rows,
-  as: As = 'input',
-}: InputProps) {
-  const borderColor = error ? 'border-error' : 'border-border';
-  const focusRing = error ? 'focus:border-error focus:ring-2 focus:ring-error/20' : 'focus:border-accent focus:ring-2 focus:ring-accent/20';
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {}
 
-  return (
-    <div className="flex flex-col gap-1.5">
-      {label && (
-        <label
-          htmlFor={id}
-          className="text-xs font-medium text-muted select-none"
-        >
-          {label}
-        </label>
-      )}
-      <As
-        id={id}
+const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<'input'> & InputProps>(
+  ({ className, type, ...props }, ref) => {
+    return (
+      <input
         type={type}
-        value={value}
-        onChange={(e) => onChange(e.currentTarget.value)}
-        placeholder={placeholder}
-        disabled={disabled}
-        rows={rows}
-        className={`block w-full rounded border px-3 py-2 text-sm text-text bg-canvas placeholder-muted/60 ${borderColor} ${focusRing} disabled:opacity-50 disabled:pointer-events-none`}
-        spellCheck={false}
+        className={cn(
+          'flex h-10 w-full rounded border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          className,
+        )}
+        ref={ref}
+        {...props}
       />
-    </div>
-  );
-}
+    );
+  },
+);
+Input.displayName = 'Input';
+
+export { Input };

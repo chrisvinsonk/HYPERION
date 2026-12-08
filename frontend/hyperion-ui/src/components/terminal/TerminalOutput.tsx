@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ScrollArea, ScrollAreaScrollbar, ScrollAreaThumb } from '@/components/ui/scroll-area';
 
 type TerminalOutputProps = {
   lines: string[];
@@ -12,7 +13,6 @@ export default function TerminalOutput({
   announce,
 }: TerminalOutputProps) {
   const outputRef = useRef<HTMLPreElement>(null);
-  const announcementRef = useRef<HTMLDivElement>(null);
 
   // Announce new output to screen readers via the status region.
   useEffect(() => {
@@ -32,31 +32,21 @@ export default function TerminalOutput({
   const displayLines = lines.slice(-MAX_OUTPUT_ROWS);
 
   return (
-    <>
-      <div
-        ref={announcementRef}
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="sr-only"
+    <ScrollArea className="flex-1 min-h-[300px] border border-border bg-raised p-4">
+      <pre
+        ref={outputRef}
+        className="m-0 whitespace-pre-wrap break-words text-sm font-mono text-foreground leading-relaxed"
       >
-        {announcementRef.current ? '' : ''}
-      </div>
-
-      <div
-        role="region"
-        aria-label="Terminal output"
-        className="flex-1 overflow-y-auto border border-border bg-raised p-4 text-sm font-mono text-text leading-relaxed"
-      >
-        <pre ref={outputRef} className="m-0 whitespace-pre-wrap break-words">
-          {displayLines.map((line, index) => (
-            <React.Fragment key={index}>
-              {line}
-              {index < displayLines.length - 1 ? '\n' : null}
-            </React.Fragment>
-          ))}
-        </pre>
-      </div>
-    </>
+        {displayLines.map((line, index) => (
+          <React.Fragment key={index}>
+            {line}
+            {index < displayLines.length - 1 ? '\n' : null}
+          </React.Fragment>
+        ))}
+      </pre>
+      <ScrollAreaScrollbar>
+        <ScrollAreaThumb />
+      </ScrollAreaScrollbar>
+    </ScrollArea>
   );
 }

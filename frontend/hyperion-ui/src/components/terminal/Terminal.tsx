@@ -7,9 +7,10 @@ import {
 import TerminalTabs from './TerminalTabs';
 import TerminalOutput from './TerminalOutput';
 import TerminalInput from './TerminalInput';
-import Button from '../ui/Button';
-import Panel from '../ui/Panel';
-import Badge from '../ui/Badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type ExecutionState =
   | 'ready'
@@ -19,48 +20,49 @@ type ExecutionState =
   | 'completed'
   | 'failed';
 
-export default function Terminal() {
+type TerminalTab = 'investigate' | 'evidence' | 'configuration';
+
+const stateBadgeVariant: Record<
+  ExecutionState,
+  'default' | 'secondary' | 'destructive' | 'success' | 'warning'
+> = {
+  ready: 'default',
+  investigating: 'default',
+  collecting: 'default',
+  analyzing: 'default',
+  completed: 'success',
+  failed: 'destructive',
+};
+
+export default function Terminal({ className }: { className?: string }) {
   const [lines, setLines] = useState<string[]>(INITIAL_OUTPUT);
-  const [activeTab, setActiveTab] = useState<'investigate' | 'evidence' | 'configuration'>(
-    'investigate'
+  const [activeTab, setActiveTab] = useState<TerminalTab>('investigate');
+  const [executionState, setExecutionState] = useState<ExecutionState>(
+    'completed'
   );
-  const [executionState, setExecutionState] = useState<ExecutionState>('completed');
   const [inputDisabled, setInputDisabled] = useState(false);
   const [statusText, setStatusText] = useState('Ready');
   const abortControllerRef = useRef<AbortController | null>(null);
-  const announcementRef = useRef<string>('');
-
-  const announce = useCallback((message: string) => {
-    announcementRef.current = message;
-  }, []);
 
   const addOutput = useCallback((result: CommandResult) => {
     setLines((prev) => [...prev, ...result.lines]);
-    if (result.error) {
-      announce(`Error: ${result.lines.join(' ')}`);
-    } else if (result.lines.length > 0) {
-      announce(result.lines[result.lines.length - 1]);
-    }
-  }, [announce]);
+  }, []);
 
   const handleCommand = useCallback(
     (command: string) => {
       if (executionState !== 'ready' && command.toLowerCase() !== 'clear') {
-        // Prevent overlapping investigations; allow clear/cancel during run.
         setLines((prev) => [
           ...prev,
           '',
           'An investigation is already in progress. Wait for it to complete or run `clear`.',
           '',
         ]);
-        announce('An investigation is already in progress.');
         return;
       }
 
       const result = executeCommand(command);
       addOutput(result);
 
-      // If this is an investigation command, simulate execution states.
       if (
         command.toLowerCase().startsWith('hyperion investigate') ||
         command.toLowerCase() === 'investigate'
@@ -73,7 +75,6 @@ export default function Terminal() {
 
   const runSimulatedInvestigation = useCallback(
     (command: string) => {
-      // Extract incident description.
       const match = command.match(/hyperion investigate\s+"([^"]*)"/i);
       const incident = match ? match[1] : command.replace(/hyperion\s*investigate\s*/i, '').trim();
 
@@ -85,7 +86,6 @@ export default function Terminal() {
           'Usage: hyperion investigate "<description>"',
           '',
         ]);
-        announce('Incident description is required.');
         setExecutionState('ready');
         setInputDisabled(false);
         return;
@@ -93,7 +93,6 @@ export default function Terminal() {
 
       setInputDisabled(true);
       setExecutionState('investigating');
-      announce('Investigation started.');
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
@@ -116,7 +115,6 @@ export default function Terminal() {
             'Controls restored.',
             '',
           ]);
-          announce('Investigation cancelled.');
           setExecutionState('ready');
           setInputDisabled(false);
           abortControllerRef.current = null;
@@ -126,19 +124,16 @@ export default function Terminal() {
         const stage = stages[stageIndex];
         setExecutionState(stage.state);
         setStatusText(stage.text);
-        announce(stage.text);
 
         stageIndex++;
 
         if (stageIndex < stages.length && !controller.signal.aborted) {
           setTimeout(nextStage, stage.delay);
         } else if (!controller.signal.aborted) {
-          // Add the investigation output.
           const result = executeCommand(command);
           addOutput(result);
           setExecutionState('completed');
           setStatusText('Completed');
-          announce('Investigation completed. Evidence recorded.');
           setInputDisabled(false);
           abortControllerRef.current = null;
         }
@@ -150,7 +145,6 @@ export default function Terminal() {
   );
 
   const handleClear = useCallback(() => {
-    // Cancel any in-progress investigation.
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -159,7 +153,6 @@ export default function Terminal() {
     setExecutionState('ready');
     setInputDisabled(false);
     setStatusText('Ready');
-    announce('Terminal cleared.');
   }, []);
 
   const handleCancel = useCallback(() => {
@@ -168,42 +161,37 @@ export default function Terminal() {
     }
   }, []);
 
-  const stateBadgeVariant: Record<ExecutionState, 'ok' | 'warn' | 'error' | 'info' | 'muted'> =
-    {
-      ready: 'info',
-      investigating: 'info',
-      collecting: 'info',
-      analyzing: 'info',
-      completed: 'ok',
-      failed: 'error',
-    };
-
   return (
-    <Panel raised className="max-w-4xl">
-      <div className="flex flex-col gap-4">
-        {/* Title bar */}
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-accent font-bold text-sm">&gt;_</span>
-            <span className="text-sm font-semibold text-text">HYPERION / INCIDENT INVESTIGATION</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="muted">LOCAL SANDBOX</Badge>
-            <Badge variant={stateBadgeVariant[executionState]}>
-              {executionState.charAt(0).toUpperCase() + executionState.slice(1)}
-            </Badge>
-          </div>
+    <Card className={cn('border-border shadow-none', className)}>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <div className="flex items-center gap-2">
+          <span className="text-primary font-bold text-sm">&gt;_</span>
+          <span className="text-sm font-semibold text-foreground">
+            HYPERION / INCIDENT INVESTIGATION
+          </span>
         </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="text-xs">
+            LOCAL SANDBOX
+          </Badge>
+          <Badge variant={stateBadgeVariant[executionState]} className="text-xs">
+            {executionState.charAt(0).toUpperCase() + executionState.slice(1)}
+          </Badge>
+        </div>
+      </CardHeader>
 
-        {/* Status announcer for screen readers */}
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+      <div className="border-t border-border pt-4">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+        >
           {statusText}
         </div>
 
-        {/* Tabs */}
         <TerminalTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
-        {/* Tab panels */}
         <div
           id="panel-investigate"
           role="tabpanel"
@@ -211,10 +199,7 @@ export default function Terminal() {
           hidden={activeTab !== 'investigate'}
           className="flex flex-col gap-4"
         >
-          <TerminalOutput
-            lines={lines}
-            announce={announce}
-          />
+          <TerminalOutput lines={lines} announce={() => {}} />
           <TerminalInput
             onSubmit={handleCommand}
             onClear={handleClear}
@@ -223,7 +208,8 @@ export default function Terminal() {
           />
           {executionState !== 'ready' && (
             <Button
-              variant="secondary"
+              variant="outline"
+              size="sm"
               onClick={handleCancel}
               disabled={inputDisabled}
             >
@@ -239,20 +225,69 @@ export default function Terminal() {
           hidden={activeTab !== 'evidence'}
           className="flex flex-col gap-4"
         >
-          <TerminalOutput
-            lines={[
-              '| Evidence           | Source            | Result         |',
-              '|--------------------|-------------------|----------------|',
-              '| Host identity      | Linux simulator   | Collected      |',
-              '| Service health     | Linux simulator   | Failed         |',
-              '| TCP port check     | Linux simulator   | Unavailable    |',
-              '| Recent logs        | Linux simulator   | Startup failure|',
-              '',
-              'Select an evidence entry to expand tool parameters, structured result, and timestamp.',
-              '',
-            ]}
-            announce={announce}
-          />
+          <Card className="border-border shadow-none">
+            <CardContent className="p-4">
+              <div className="overflow-x-auto">
+                <table className="text-xs w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="pb-2 text-muted-foreground font-medium uppercase tracking-wider">
+                        Evidence
+                      </th>
+                      <th className="pb-2 text-muted-foreground font-medium uppercase tracking-wider">
+                        Source
+                      </th>
+                      <th className="pb-2 text-muted-foreground font-medium uppercase tracking-wider">
+                        Result
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    <tr>
+                      <td className="py-3 text-foreground">Host identity</td>
+                      <td className="py-3 text-muted-foreground">Linux simulator</td>
+                      <td className="py-3">
+                        <Badge variant="success" className="text-xs">
+                          Collected
+                        </Badge>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 text-foreground">Service health</td>
+                      <td className="py-3 text-muted-foreground">Linux simulator</td>
+                      <td className="py-3">
+                        <Badge variant="destructive" className="text-xs">
+                          Failed
+                        </Badge>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 text-foreground">TCP port check</td>
+                      <td className="py-3 text-muted-foreground">Linux simulator</td>
+                      <td className="py-3">
+                        <Badge variant="warning" className="text-xs">
+                          Unavailable
+                        </Badge>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 text-foreground">Recent logs</td>
+                      <td className="py-3 text-muted-foreground">Linux simulator</td>
+                      <td className="py-3">
+                        <Badge variant="warning" className="text-xs">
+                          Startup failure
+                        </Badge>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Select an evidence entry to expand tool parameters, structured result,
+                and timestamp.
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         <div
@@ -262,28 +297,36 @@ export default function Terminal() {
           hidden={activeTab !== 'configuration'}
           className="flex flex-col gap-4"
         >
-          <Panel padded>
-            <h3 className="text-sm font-semibold text-text mb-2">ILLUSTRATIVE CONFIGURATION</h3>
-            <pre className="text-xs font-mono text-muted bg-canvas p-3 rounded border border-border overflow-x-auto">
-              {[`[llm]
-  provider = "openai-compatible"
-  base_url = "<your-model-endpoint>"
-  model = "<your-model-name>"
+          <Card className="border-border shadow-none">
+            <CardHeader>
+              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">
+                ILLUSTRATIVE CONFIGURATION
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4">
+              <pre className="text-xs font-mono text-muted-foreground bg-background p-3 rounded border border-border overflow-x-auto">
+                {[`[llm]
+provider = "openai-compatible"
+base_url = "<your-model-endpoint>"
+model = "<your-model-name>"
 
 [mcp]
-  transport = "streamable-http"
-  server = "linux-simulator"
+transport = "streamable-http"
+server = "linux-simulator"
 
 [policy]
-  mode = "read-only"`].join('\n')}
-            </pre>
-            <p className="text-xs text-muted mt-3">
-              This configuration is illustrative and is not saved to the backend.
-              No real credentials or API keys are stored.
-            </p>
-          </Panel>
+mode = "read-only"`].join('\n')}
+              </pre>
+              <p className="mt-4 text-xs text-muted-foreground">
+                This configuration is illustrative. Inspect the actual configuration
+                contract before implementing a functional editor. No real credentials
+                or API keys are stored, and no secrets are rendered back to the
+                browser.
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </Panel>
+    </Card>
   );
 }

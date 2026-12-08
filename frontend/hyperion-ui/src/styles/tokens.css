@@ -1,32 +1,50 @@
 /* HYPERION design tokens — terminal-inspired visual system.
-   Exact color values per product design specification. */
+   Exact color values per product design specification.
+   Shadcn-compatible variable names are mapped to the terminal palette. */
 
 :root {
-  /* Surfaces */
-  --canvas: #0B0D0C;
-  --panel: #101411;
-  --raised: #171D18;
+  /* Surfaces (shadcn-style) */
+  --background: #0B0D0C;
+  --foreground: #EDF2EB;
+
+  /* Primary / Accent (green) */
+  --primary: #B8F36B;
+  --primary-foreground: #1D2B18;
+
+  /* Secondary surface */
+  --secondary: #171D18;
+  --secondary-foreground: #EDF2EB;
+
+  /* Muted surface */
+  --muted: #101411;
+  --muted-foreground: #A4AEA6;
 
   /* Borders */
   --border: #2B352E;
+  --input: #2B352E;
+  --ring: #B8F36B;
+
+  /* State colors */
+  --destructive: #FF9B96;
+  --destructive-foreground: #0B0D0C;
+  --success: #B8F36B;
+  --success-foreground: #1D2B18;
+  --warning: #EAC481;
+  --warning-foreground: #0B0D0C;
+  --info: #95C9F4;
+  --info-foreground: #0B0D0C;
+
+  /* Terminal-specific surfaces */
+  --canvas: #0B0D0C;
+  --panel: #101411;
+  --raised: #171D18;
   --border-strong: #526458;
 
-  /* Text */
-  --text: #EDF2EB;
-  --muted: #A4AEA6;
+  /* Typography sizes */
+  --radius: 0.375rem;
 
-  /* Accents / state colors */
-  --accent: #B8F36B;
-  --accent-tint: #1D2B18;
-  --info: #95C9F4;
-  --warning: #EAC481;
-  --error: #FF9B96;
-
-  /* Derived */
-  --focus-ring: 2px solid var(--accent);
-  --input-bg: var(--canvas);
-  --input-border: var(--border);
-  --input-focus-border: var(--accent);
+  /* Focus ring */
+  --focus-ring: 2px solid var(--primary);
 }
 
 html {
@@ -41,8 +59,8 @@ html {
 
 body {
   margin: 0;
-  color: var(--text);
-  background-color: var(--canvas);
+  color: var(--foreground);
+  background-color: var(--background);
   font-family:
     ui-monospace,
     'SFMono-Regular',
@@ -83,7 +101,7 @@ h6 {
   margin: 0;
   font-weight: 500;
   letter-spacing: -0.065em;
-  color: var(--text);
+  color: var(--foreground);
 }
 
 p {

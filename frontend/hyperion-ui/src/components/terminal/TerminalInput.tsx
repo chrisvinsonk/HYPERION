@@ -1,4 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type TerminalInputProps = {
   onSubmit: (command: string) => void;
@@ -69,7 +71,6 @@ export default function TerminalInput({
         return;
       }
 
-      // Ctrl/Cmd + L clears output when input is focused.
       if ((event.ctrlKey || event.metaKey) && event.key === 'l') {
         event.preventDefault();
         onClear();
@@ -103,16 +104,12 @@ export default function TerminalInput({
   const maxLengthReached = value.length >= MAX_INPUT_LENGTH;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <div className="flex gap-3">
-        <label
-          htmlFor="terminal-input"
-          className="flex-shrink-0 text-xs font-medium text-muted select-none"
-        >
+    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <div className="flex items-start gap-3">
+        <span className="flex-shrink-0 text-xs font-medium text-muted-foreground mt-1.5 select-none">
           &gt;
-        </label>
-        <input
-          id="terminal-input"
+        </span>
+        <Input
           ref={inputRef}
           type="text"
           value={value}
@@ -123,24 +120,25 @@ export default function TerminalInput({
           maxLength={MAX_INPUT_LENGTH}
           autoComplete="off"
           spellCheck={false}
-          className={`flex-1 rounded border border-border bg-canvas px-3 py-2 text-sm text-text placeholder-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50 disabled:pointer-events-none`}
+          className="flex-1 rounded-none border-l-0 border-r-0 border-t-0 border-b border-border bg-transparent px-0 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:ring-0 disabled:opacity-50 disabled:pointer-events-none"
         />
-        <button
+        <Button
           type="submit"
+          variant="default"
+          size="sm"
           disabled={disabled || !value.trim() || maxLengthReached}
-          className="rounded border border-border-strong bg-raised px-4 py-2 text-xs font-medium text-text hover:bg-raised/80 disabled:opacity-50 disabled:pointer-events-none"
         >
           Run
-        </button>
+        </Button>
       </div>
 
       {maxLengthReached && (
-        <p className="text-xs text-warning">
+        <p className="text-xs text-warning-foreground">
           Input limit reached ({MAX_INPUT_LENGTH} characters).
         </p>
       )}
 
-      <div className="flex items-center justify-between text-xs text-muted">
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
           History: {history.length}/{MAX_HISTORY} &nbsp;|&nbsp;
           Arrow&Up;/&ArrowDown; recall &nbsp;|&nbsp; Ctrl/Cmd+L clear

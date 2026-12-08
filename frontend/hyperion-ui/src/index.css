@@ -1,3 +1,4 @@
+@import 'tailwindcss';
 @import './styles/tokens.css';
 
 html {
@@ -81,7 +82,7 @@ pre {
 }
 
 button,
-[role="button"] {
+[role='button'] {
   cursor: pointer;
 }
 

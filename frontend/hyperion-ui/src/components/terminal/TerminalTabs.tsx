@@ -1,11 +1,6 @@
-import React from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 type TerminalTab = 'investigate' | 'evidence' | 'configuration';
-
-type TerminalTabsProps = {
-  activeTab: TerminalTab;
-  onTabChange: (tab: TerminalTab) => void;
-};
 
 const tabLabels: Record<TerminalTab, string> = {
   investigate: 'Investigate',
@@ -13,88 +8,41 @@ const tabLabels: Record<TerminalTab, string> = {
   configuration: 'Configuration',
 };
 
-const tabValues: Record<TerminalTab, string> = {
-  investigate: 'tab-investigate',
-  evidence: 'tab-evidence',
-  configuration: 'tab-configuration',
-};
-
-const tabPanels: Record<TerminalTab, string> = {
-  investigate: 'panel-investigate',
-  evidence: 'panel-evidence',
-  configuration: 'panel-configuration',
-};
-
 export default function TerminalTabs({
   activeTab,
   onTabChange,
-}: TerminalTabsProps) {
+}: {
+  activeTab: TerminalTab;
+  onTabChange: (tab: TerminalTab) => void;
+}) {
   const tabs: TerminalTab[] = ['investigate', 'evidence', 'configuration'];
 
-  const handleKeyDown = (
-    event: React.KeyboardEvent,
-    currentIndex: number
-  ) => {
-    const lastIndex = tabs.length - 1;
-    let nextIndex = currentIndex;
-
-    switch (event.key) {
-      case 'ArrowRight':
-        event.preventDefault();
-        nextIndex = currentIndex < lastIndex ? currentIndex + 1 : 0;
-        break;
-      case 'ArrowLeft':
-        event.preventDefault();
-        nextIndex = currentIndex > 0 ? currentIndex - 1 : lastIndex;
-        break;
-      case 'Home':
-        event.preventDefault();
-        nextIndex = 0;
-        break;
-      case 'End':
-        event.preventDefault();
-        nextIndex = lastIndex;
-        break;
-      default:
-        return;
-    }
-
-    const nextTab = tabs[nextIndex];
-    onTabChange(nextTab);
-    const nextEl = document.getElementById(tabValues[nextTab]);
-    if (nextEl) {
-      nextEl.focus();
-    }
-  };
-
   return (
-    <div
-      role="tablist"
-      aria-label="Investigation terminal tabs"
-      className="flex border-b border-border mb-4"
+    <Tabs
+      defaultValue={activeTab}
+      onValueChange={(value) => onTabChange(value as TerminalTab)}
+      className="flex border-b border-border mb-6"
     >
-      {tabs.map((tab, index) => {
-        const isActive = activeTab === tab;
-        return (
-          <button
+      <TabsList className="grid w-full grid-cols-3">
+        {tabs.map((tab) => (
+          <TabsTrigger
             key={tab}
-            id={tabValues[tab]}
-            role="tab"
-            aria-selected={isActive}
-            aria-controls={tabPanels[tab]}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onTabChange(tab)}
-            onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`px-4 py-3 text-sm font-medium border-b-2 ${
-              isActive
-                ? 'border-accent text-accent bg-accent-tint/30'
-                : 'border-transparent text-muted hover:text-text hover:bg-raised'
-            }`}
+            value={tab}
+            className={`flex flex-col items-center justify-center gap-0.5 px-3 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=active]:bg-raised data-[state=active]:text-primary data-[state=active]:shadow-sm`}
           >
             {tabLabels[tab]}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="investigate" className="pt-0">
+        <div className="sr-only">Investigate tab: enter an incident description to start a simulated investigation.</div>
+      </TabsContent>
+      <TabsContent value="evidence" className="pt-0">
+        <div className="sr-only">Evidence tab: structured list of collected diagnostic evidence with expandable details.</div>
+      </TabsContent>
+      <TabsContent value="configuration" className="pt-0">
+        <div className="sr-only">Configuration tab: illustrative local demo configuration.</div>
+      </TabsContent>
+    </Tabs>
   );
 }
