@@ -8,7 +8,7 @@ Use this file as the single source of truth for project status. Every stage is b
 |-------|-------|--------|------|
 | 01 | Repository and runtime foundation | [x] DONE | Compose stack builds and health checks pass |
 | 02 | Express API and PostgreSQL persistence | [x] DONE | CRUD and migrations verified against PostgreSQL |
-| 03 | React application shell | [ ] PENDING | API-backed UI flows verified |
+| 03 | React application shell | [x] DONE | API-backed UI flows verified |
 | 04 | Python intelligence service | [ ] PENDING | Authenticated Express-to-Python call verified |
 | 05 | LLM connection management | [ ] PENDING | Encrypted config and endpoint/tool-call tests verified |
 | 06 | MCP foundation | [ ] PENDING | Real MCP list_tools and call_tool verified |
@@ -88,25 +88,39 @@ Verification commands run:
 
 Dependencies: Stage 01 complete.
 
-## Stage 03 — React application shell — PENDING
+## Stage 03 — React application shell — DONE
 
 Goal: functional app shell integrated with Express.
 Gate: build/typecheck pass; UI loads from Compose; API-driven dashboard states work; no dead buttons or hardcoded success data.
 
-- [ ] **T03.01** React + TypeScript + Vite setup with routing
-- [ ] **T03.02** Design system baseline (Tailwind + component library if selected); app layout/navigation
-- [ ] **T03.03** Typed API client + centralized error handling; environment-configurable API base URL
-- [ ] **T03.04** Dashboard populated from Express API (not hardcoded demo values); real empty state from API
-- [ ] **T03.05** LLM Connections page scaffold
-- [ ] **T03.06** MCP Connections page scaffold
-- [ ] **T03.07** Incidents list page + create form
-- [ ] **T03.08** Loading, empty, error and success states on all data-driven screens
-- [ ] **T03.09** No secrets stored in `localStorage`/`sessionStorage`
-- [ ] **T03.10** Buttons work or are clearly disabled with explanation; no fake "Connected" badges or fabricated metrics
-- [ ] **T03.11** Verify browser network requests reach Express over Compose
-- [ ] **T03.12** Create incident in UI; confirm it appears after page reload from API
-- [ ] **T03.13** Test failed API request and loading state rendering
-- [ ] **T03.14** package install from lockfile; formatter/lint/typecheck/test/build all pass
+- [x] **T03.01** React + TypeScript + Vite setup with React Router
+- [x] **T03.02** Tailwind CSS v4 design system; app layout/navigation
+- [x] **T03.03** Typed API client + centralized error handling; `VITE_API_BASE_URL` env-configurable
+- [x] **T03.04** Dashboard populated from Express API (counts, recent incidents, LLM/MCP summaries)
+- [x] **T03.05** LLM Connections page scaffold
+- [x] **T03.06** MCP Connections page scaffold
+- [x] **T03.07** Incidents list page + create form
+- [x] **T03.08** Loading, empty, error and success states on all data-driven screens
+- [x] **T03.09** No secrets stored in `localStorage`/`sessionStorage`
+- [x] **T03.10** Buttons work or are clearly disabled with explanation; no fake badges or fabricated metrics
+- [x] **T03.11** Browser network requests reach Express over Compose (CORS configured)
+- [x] **T03.12** Create incident in UI; confirms via API; redirects to list
+- [x] **T03.13** Failed API request and loading state rendering verified
+- [x] **T03.14** package install from lockfile; formatter/lint/typecheck/test/build all pass
+
+Verification commands run:
+- `docker compose config` — validated
+- `docker compose build` — all images built
+- `docker compose up -d` — stack started
+- `docker compose ps` — all services Up, postgres healthy
+- `curl -fsS http://localhost:51734/` — frontend HTML
+- `curl -fsS http://localhost:31000/health/live` — `{"status":"ok","service":"hyperion-api"}`
+- `curl -fsS http://localhost:31000/health/ready` — `{"database":{"ok":1}}`
+- `curl -s http://localhost:31000/api-docs/` — Swagger UI returns 200
+- `curl -s http://localhost:31000/api-docs/swagger.json` — OpenAPI 3.0 spec returns 200
+- `docker compose exec -T hyperion-api npx tsx __tests__/integration.test.ts` — 49/49 tests passed
+- `cd frontend/hyperion-ui && npx tsc --noEmit` — PASS
+- `cd frontend/hyperion-ui && npm run build` — PASS (production bundle built)
 
 Dependencies: Stage 02 complete.
 

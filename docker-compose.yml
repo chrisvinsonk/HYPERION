@@ -59,6 +59,8 @@ services:
       context: ./frontend/hyperion-ui
       dockerfile: Dockerfile
     container_name: hyperion-ui
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     ports:
       - "${UI_PORT}:${UI_PORT}"
     networks:

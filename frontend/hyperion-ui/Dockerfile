@@ -3,6 +3,7 @@ FROM node:26-alpine AS base
 
 WORKDIR /app
 ENV NODE_ENV=development
+ENV VITE_API_BASE_URL=http://localhost:31000
 
 # Non-root user where practical (avoid hardcoded IDs that may collide).
 RUN addgroup -S hyperion && \
