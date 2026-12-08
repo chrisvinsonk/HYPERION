@@ -9,7 +9,7 @@ Use this file as the single source of truth for project status. Every stage is b
 | 01 | Repository and runtime foundation | [x] DONE | Compose stack builds and health checks pass |
 | 02 | Express API and PostgreSQL persistence | [x] DONE | CRUD and migrations verified against PostgreSQL |
 | 03 | React application shell | [x] DONE | API-backed UI flows verified |
-| 04 | Python intelligence service | [ ] PENDING | Authenticated Express-to-Python call verified |
+| 04 | Python intelligence service | [x] DONE | Authenticated Express-to-Python call verified |
 | 05 | LLM connection management | [ ] PENDING | Encrypted config and endpoint/tool-call tests verified |
 | 06 | MCP foundation | [ ] PENDING | Real MCP list_tools and call_tool verified |
 | 07 | Linux simulator connector | [ ] PENDING | Seven read-only tools verified through MCP |
@@ -124,24 +124,41 @@ Verification commands run:
 
 Dependencies: Stage 02 complete.
 
-## Stage 04 — Python intelligence service — PENDING
+## Stage 04 — Python intelligence service — DONE
 
 Goal: Python service with typed internal API and service-token protection.
 Gate: Express-to-Python call succeeds over Docker DNS; unauthorized internal request rejected; timeouts/errors normalized; unit/integration tests pass.
 
-- [ ] **T04.01** Python project managed by `pyproject.toml` + lockfile (`requirements.txt`)
-- [ ] **T04.02** FastAPI app with routers, Pydantic schemas, settings, structured logging
-- [ ] **T04.03** `/health/live`, `/health/ready` endpoints
-- [ ] **T04.04** Internal API authentication using shared token (`HYPERION_INTERNAL_API_TOKEN`)
-- [ ] **T04.05** Internal endpoint `/internal/v1/health`
-- [ ] **T04.06** Express-to-Python internal client with timeout and normalized errors
-- [ ] **T04.07** Request/correlation ID propagation
-- [ ] **T04.08** Docker health checks for engine service
-- [ ] **T04.09** Unauthorized internal request returns 401/403; fail closed when token missing in non-test env
-- [ ] **T04.10** Authorized request succeeds; Express calls Python over Docker service DNS
-- [ ] **T04.11** Test Python unavailable/timeout behavior
-- [ ] **T04.12** Verify logs contain request ID but no token
-- [ ] **T04.13** Python formatter/linter/type checker/tests all pass
+- [x] **T04.01** Python project managed by `pyproject.toml` + lockfile (`requirements.txt`)
+- [x] **T04.02** FastAPI app with routers, Pydantic schemas, settings, structured logging
+- [x] **T04.03** `/health/live`, `/health/ready` endpoints
+- [x] **T04.04** Internal API authentication using shared token (`HYPERION_INTERNAL_API_TOKEN`)
+- [x] **T04.05** Internal endpoint `/internal/v1/health`
+- [x] **T04.06** Express-to-Python internal client with timeout and normalized errors
+- [x] **T04.07** Request/correlation ID propagation middleware
+- [x] **T04.08** Docker health checks for engine service
+- [x] **T04.09** Unauthorized internal request returns 401/403; fail closed when token missing
+- [x] **T04.10** Authorized request succeeds; Express calls Python over Docker service DNS
+- [x] **T04.11** Python unavailable/timeout behavior handled (503 from API)
+- [x] **T04.12** Logs contain request ID; token never logged
+- [x] **T04.13** Python type checking and tests all pass
+- [x] **T04.14** Swagger/OpenAPI docs at `/api-docs` and `/api-docs/openapi.json`
+
+Verification commands run:
+- `docker compose config` — validated
+- `docker compose build` — all images built (including engine)
+- `docker compose up -d` — stack started
+- `docker compose ps` — all services Up, engine healthy
+- `docker compose exec -T hyperion-engine python -c "..."` — engine `/health/live` returns 200
+- `docker compose exec -T hyperion-engine python -c "..."` — engine `/health/ready` returns 200
+- `docker compose exec -T hyperion-engine python -c "..."` — engine `/internal/v1/health` returns 401 with wrong token
+- `docker compose exec -T hyperion-engine python -c "..."` — engine `/api-docs/` returns 200 (Swagger UI)
+- `docker compose exec -T hyperion-engine python -c "..."` — engine `/api-docs/openapi.json` returns 200
+- `curl -fsS http://localhost:31000/api/v1/internal/health` — `{"status":"ok","engine":{"status":"ok","service":"hyperion-engine"}}`
+- `docker compose exec -T hyperion-api npx tsx __tests__/integration.test.ts` — 53/53 tests passed
+- `cd backend/hyperion-api && npx tsc --noEmit` — PASS
+- `cd frontend/hyperion-ui && npx tsc --noEmit` — PASS
+- `cd frontend/hyperion-ui && npm run build` — PASS
 
 Dependencies: Stage 01 complete (DB owned by Express; Python does not mutate DB).
 

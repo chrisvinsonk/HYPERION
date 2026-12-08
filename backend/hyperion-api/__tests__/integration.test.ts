@@ -242,6 +242,16 @@ async function main() {
     assert(status === 404, 'Unknown incident ID returns 404');
   }
 
+  // ── Express → Python internal call ──
+  {
+    const { status, body } = await json('/api/v1/internal/health');
+    assert(status === 200, 'GET /api/v1/internal/health returns 200');
+    assert(body.status === 'ok', 'Internal health returns ok status');
+    assert(body.engine.status === 'ok', 'Engine reports ok status');
+    assert(body.engine.service === 'hyperion-engine', 'Engine service name matches');
+    console.log('  → Express successfully called Python engine over Docker DNS');
+  }
+
   // ── Cleanup: delete in reverse order ──
   {
     const { status } = await json(`/api/v1/incidents/${incidentId}`, { method: 'DELETE' });

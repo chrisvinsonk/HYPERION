@@ -6,6 +6,7 @@ h11==0.16.0
 idna==3.21
 pydantic==2.14.4
 pydantic-core==2.50.5
+python-dotenv==1.0.1
 starlette==0.38.6
 typing-extensions==4.16.0
 typing-inspection==0.4.5
