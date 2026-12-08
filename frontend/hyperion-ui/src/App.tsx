@@ -1,12 +1,25 @@
-export default function App() {
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import LlmConnections from './pages/LlmConnections';
+import McpConnections from './pages/McpConnections';
+import IncidentsList from './pages/IncidentsList';
+import IncidentCreate from './pages/IncidentCreate';
+
+function App() {
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-      <h1>HYPERION</h1>
-      <p>IT Operations Investigation Platform — Stage 01 skeleton.</p>
-      <p>
-        Frontend served by Vite. Calls the Express API at
-        <code>http://localhost:3000</code>.
-      </p>
-    </main>
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/llm-connections" element={<LlmConnections />} />
+          <Route path="/mcp-connections" element={<McpConnections />} />
+          <Route path="/incidents" element={<IncidentsList />} />
+          <Route path="/incidents/create" element={<IncidentCreate />} />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
   );
 }
+
+export default App;
