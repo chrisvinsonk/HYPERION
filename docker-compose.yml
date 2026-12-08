@@ -1,9 +1,10 @@
 # Stage 01 — Docker Compose foundation for HYPERION.
 #
 # Services communicate over the internal `hyperion-net` network using Compose
-# DNS. Only the UI (5173) and API (3000) ports are published to the host.
-# PostgreSQL and the engine remain internal. No Docker socket, no privileged
-# mode, no host networking, non-root containers where practical.
+# DNS. Only the UI (51734) and API (31000) ports are published to the host.
+# PostgreSQL (15432) and the engine (81000) remain internal. Non-default ports
+# are used throughout to avoid conflicts with other projects. No Docker socket,
+# no privileged mode, no host networking, non-root containers where practical.
 
 services:
   postgres:
@@ -13,10 +14,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["postgres", "-c", "port=${POSTGRES_PORT}"]
     volumes:
       - hyperion-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} -p ${POSTGRES_PORT}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -33,12 +35,11 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PORT: 3000
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      API_PORT: ${API_PORT}
+      PORT: ${API_PORT}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}/${POSTGRES_DB}
       UI_ORIGIN: ${UI_ORIGIN}
     ports:
-      - "${API_PORT}:3000"
+      - "${API_PORT}:${API_PORT}"
     networks:
       - hyperion-net
 
@@ -49,7 +50,7 @@ services:
     container_name: hyperion-engine
     environment:
       ENGINE_PORT: ${ENGINE_PORT}
-    # Engine remains internal (not published) at Stage 01 per architecture.
+    # Engine remains internal (not published) per architecture.
     networks:
       - hyperion-net
 
@@ -59,7 +60,7 @@ services:
       dockerfile: Dockerfile
     container_name: hyperion-ui
     ports:
-      - "${UI_PORT}:5173"
+      - "${UI_PORT}:${UI_PORT}"
     networks:
       - hyperion-net
 

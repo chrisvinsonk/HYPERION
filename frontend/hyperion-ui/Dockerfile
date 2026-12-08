@@ -19,7 +19,7 @@ RUN chown -R hyperion:hyperion /app
 
 USER hyperion
 
-EXPOSE 5173
+EXPOSE 51734
 
 # Bind 0.0.0.0 so the published Compose port reaches the dev server.
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

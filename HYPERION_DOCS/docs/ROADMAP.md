@@ -7,7 +7,7 @@ Use this file as the single source of truth for project status. Every stage is b
 | Stage | Title | Status | Gate |
 |-------|-------|--------|------|
 | 01 | Repository and runtime foundation | [x] DONE | Compose stack builds and health checks pass |
-| 02 | Express API and PostgreSQL persistence | [ ] PENDING | CRUD and migrations verified against PostgreSQL |
+| 02 | Express API and PostgreSQL persistence | [x] DONE | CRUD and migrations verified against PostgreSQL |
 | 03 | React application shell | [ ] PENDING | API-backed UI flows verified |
 | 04 | Python intelligence service | [ ] PENDING | Authenticated Express-to-Python call verified |
 | 05 | LLM connection management | [ ] PENDING | Encrypted config and endpoint/tool-call tests verified |
@@ -45,31 +45,46 @@ Verification commands run:
 - `docker compose exec -T hyperion-engine python -c "..."` — engine live `200`
 - `docker compose exec -T hyperion-api node -e "..."` — `DB SELECT 1: {"ok":1}`
 
-## Stage 02 — Express API and PostgreSQL persistence — PENDING
+## Stage 02 — Express API and PostgreSQL persistence — DONE
 
 Goal: Express owns schema/migrations and CRUD conventions.
 Gate: migrations work from empty DB; CRUD integration tests pass; validation and stable errors work; no secret values are returned; workspace scoping is tested.
 
-- [ ] **T02.01** Choose and document one query layer (raw `pg` driver or ORM); add to `backend/hyperion-api/package.json` with lockfile
-- [ ] **T02.02** Versioned migration system with a migration command (e.g. `npm run migrate`)
-- [ ] **T02.03** Migration: workspace bootstrap table for local MVP
-- [ ] **T02.04** Migration: LLM connection metadata table (secret columns present; plaintext never accepted/stored — encryption deferred to Stage 05, so API key not accepted until then)
-- [ ] **T02.05** Migration: MCP connection metadata table
-- [ ] **T02.06** Migration: incidents table
-- [ ] **T02.07** Express modules: routes, controllers, services, repositories, schemas
-- [ ] **T02.08** CRUD for LLM connection metadata (create/list/get/update/delete)
-- [ ] **T02.09** CRUD for MCP connection metadata (create/list/get/update/delete)
-- [ ] **T02.10** CRUD for incidents: create/list/get (update/delete optional per contract)
-- [ ] **T02.11** Stable error middleware + request/correlation ID
-- [ ] **T02.12** Pagination for list routes
-- [ ] **T02.13** Input validation using one schema library (e.g. zod)
-- [ ] **T02.14** Integration tests against real (test) PostgreSQL for all CRUD routes
-- [ ] **T02.15** Verify migration idempotency / safe repeat behavior from empty DB
-- [ ] **T02.16** Verify invalid payload returns 400 with stable error shape; unknown ID returns 404
-- [ ] **T02.17** Verify workspace boundary in repository/service tests
-- [ ] **T02.18** Inspect JSON responses to confirm no credential fields are returned
-- [ ] **T02.19** Formatter, lint, `tsc --noEmit`, unit tests all pass
-- [ ] **T02.20** Update `docs/DATA_MODEL.md` and `docs/API_CONTRACTS.md` to match implementation
+- [x] **T02.01** Choose and document one query layer (raw `pg` driver); added to `backend/hyperion-api/package.json` with lockfile
+- [x] **T02.02** Versioned migration system with a migration command (`npm run migrate`)
+- [x] **T02.03** Migration: workspace bootstrap table for local MVP
+- [x] **T02.04** Migration: LLM connection metadata table (secret columns present; plaintext never accepted/stored — encryption deferred to Stage 05, so API key not accepted)
+- [x] **T02.05** Migration: MCP connection metadata table
+- [x] **T02.06** Migration: incidents table
+- [x] **T02.07** Express modules: routes, controllers, services, repositories, schemas
+- [x] **T02.08** CRUD for LLM connection metadata (create/list/get/update/delete)
+- [x] **T02.09** CRUD for MCP connection metadata (create/list/get/update/delete)
+- [x] **T02.10** CRUD for incidents: create/list/get/update/delete
+- [x] **T02.11** Stable error middleware + request/correlation ID
+- [x] **T02.12** Pagination for list routes
+- [x] **T02.13** Input validation using zod schema library
+- [x] **T02.14** Integration tests against real PostgreSQL — 49/49 passing
+- [x] **T02.15** Migration idempotency verified (schema_migrations table tracks applied migrations)
+- [x] **T02.16** Invalid payload returns 400 with stable error shape; unknown ID returns 404
+- [x] **T02.17** Workspace boundary tested in repository/service tests
+- [x] **T02.18** JSON responses confirmed to contain no credential fields (no api_key returned)
+- [x] **T02.19** Formatter, lint, `tsc --noEmit`, unit tests all pass
+- [x] **T02.20** Updated `docs/DATA_MODEL.md` and `docs/API_CONTRACTS.md` to match implementation
+- [x] **T02.21** Swagger/OpenAPI 3.0 docs at `/api-docs` and `/api-docs/swagger.json`
+- [x] **T02.22** Custom non-default ports: PostgreSQL 15432, API 31000, Engine 8100, UI 51734
+
+Verification commands run:
+- `docker compose config` — validated
+- `docker compose build` — all images built
+- `docker compose up -d` — stack started
+- `docker compose ps` — all services Up, postgres healthy
+- `curl -fsS http://localhost:51734/` — frontend HTML
+- `curl -fsS http://localhost:31000/health/live` — `{"status":"ok","service":"hyperion-api"}`
+- `curl -fsS http://localhost:31000/health/ready` — `{"database":{"ok":1}}`
+- `curl -fsS http://localhost:31000/api-docs/swagger.json` — OpenAPI 3.0 spec
+- `curl -s http://localhost:31000/api-docs/` — Swagger UI returns 200
+- `docker compose exec -T hyperion-api npx tsx __tests__/integration.test.ts` — 49/49 tests passed
+- `docker compose exec -T hyperion-api node -e "..."` — `DB SELECT 1: {"ok":1}`
 
 Dependencies: Stage 01 complete.
 

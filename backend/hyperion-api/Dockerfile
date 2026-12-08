@@ -16,6 +16,6 @@ COPY . .
 
 USER hyperion
 
-EXPOSE 3000
+EXPOSE 31000
 
 CMD ["npm", "run", "dev"]

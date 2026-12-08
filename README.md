@@ -89,7 +89,7 @@ HYPERION is built incrementally through OpenCode stages. Each stage has a verifi
 | Stage | Title | Status |
 |-------|-------|--------|
 | 01 | Repository and runtime foundation | ✅ Done |
-| 02 | Express API and PostgreSQL persistence | ⬜ Pending |
+| 02 | Express API and PostgreSQL persistence | ✅ Done |
 | 03 | React application shell | ⬜ Pending |
 | 04 | Python intelligence service | ⬜ Pending |
 | 05 | LLM connection management | ⬜ Pending |
